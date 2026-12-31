@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const version = "1.0.0"
+const version = "1.2.0"
 
 func detectFormat(path string) string {
 	ext := strings.ToLower(filepath.Ext(path))
@@ -65,7 +65,7 @@ func importScene(path string) (*Scene, error) {
 func main() {
 	var (
 		out     = flag.String("o", "", "output file (default: input name with target extension)")
-		format  = flag.String("f", "", "output format: glb, obj, stl, stl-ascii (default: from -o extension)")
+		format  = flag.String("f", "", "output format: glb, obj, stl, stl-ascii, fbx (default: from -o extension)")
 		scale   = flag.Float64("scale", 1, "uniform scale factor applied to the geometry")
 		info    = flag.Bool("info", false, "print mesh statistics and exit")
 		flat    = flag.Bool("flat", false, "recompute flat normals on export")
@@ -76,7 +76,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "glb-convert %s — convert 3D models between GLB/glTF, OBJ, STL, FBX and USD\n\n", version)
 		fmt.Fprintf(os.Stderr, "Usage:\n  glb-convert [flags] <input>\n\nFlags:\n")
 		flag.PrintDefaults()
-		fmt.Fprintf(os.Stderr, "\nExamples:\n  glb-convert model.glb -o model.obj\n  glb-convert model.obj -o model.glb\n  glb-convert model.glb -f stl -o model.stl\n  glb-convert model.glb -info\n")
+		fmt.Fprintf(os.Stderr, "\nExamples:\n  glb-convert model.glb -o model.obj\n  glb-convert model.obj -o model.glb\n  glb-convert model.glb -f stl -o model.stl\n  glb-convert model.glb -f fbx -o model.fbx\n  glb-convert model.glb -info\n")
 	}
 	flag.CommandLine.Parse(reorderArgs(os.Args[1:]))
 	if *showVer {
@@ -133,7 +133,7 @@ func main() {
 	} else if outFmt == "" {
 		outFmt = detectFormat(outPath)
 		if outFmt == "" {
-			fatal(fmt.Errorf("cannot infer output format from %q; pass -f glb|obj|stl", outPath))
+			fatal(fmt.Errorf("cannot infer output format from %q; pass -f glb|obj|stl|stl-ascii|fbx", outPath))
 		}
 	}
 	if outFmt == "stl-ascii" {
@@ -154,8 +154,12 @@ func main() {
 			if err := writeSTL(outPath, scene, false); err != nil {
 				fatal(err)
 			}
+		case "fbx":
+			if err := writeFBX(outPath, scene); err != nil {
+				fatal(err)
+			}
 		default:
-			fatal(fmt.Errorf("unsupported output format %q (use glb, obj, stl or stl-ascii)", *format))
+			fatal(fmt.Errorf("unsupported output format %q (use glb, obj, stl, stl-ascii or fbx)", *format))
 		}
 	}
 	fi, err := os.Stat(outPath)

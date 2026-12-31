@@ -163,6 +163,8 @@ func convertFile(in, outPath, outFmt string, scale float64, flat bool) (*convRes
 		err = writeSTL(outPath, scene, false)
 	case "stl-ascii":
 		err = writeSTL(outPath, scene, true)
+	case "fbx":
+		err = writeFBX(outPath, scene)
 	default:
 		return nil, fmt.Errorf("unsupported output format %q", outFmt)
 	}
@@ -193,6 +195,7 @@ var outChoices = []struct {
 	{"2", "obj", "OBJ  (Wavefront)", ".obj"},
 	{"3", "stl", "STL  (binary)", ".stl"},
 	{"4", "stl-ascii", "STL  (ASCII)", ".stl"},
+	{"5", "fbx", "FBX  (ASCII)", ".fbx"},
 }
 
 func runInteractive() int {
@@ -243,7 +246,7 @@ func runInteractive() int {
 			fmt.Printf("  │   %s  %s\n", c(uMag, c(uBold, ch.key)), ch.label)
 		}
 		fmt.Println(c(uCyan, "  └─────────────────────────────────────────────────────────────"))
-		fmt.Print(c(uMag+uBold, "  Format [1-4] (default 1)> "))
+		fmt.Print(c(uMag+uBold, "  Format [1-5] (default 1)> "))
 		choiceLine, err := ui.r.ReadString('\n')
 		if err != nil && strings.TrimSpace(choiceLine) == "" {
 			fmt.Println()
@@ -269,6 +272,8 @@ func runInteractive() int {
 				chosen, found = outChoices[2], true
 			case "stl-ascii", "ascii":
 				chosen, found = outChoices[3], true
+			case "fbx":
+				chosen, found = outChoices[4], true
 			}
 			if !found {
 				fmt.Printf("  %s unknown choice, defaulting to GLB.\n", c(uYellow, "!"))
