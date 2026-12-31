@@ -35,10 +35,10 @@ func (n *bnode) add(c *bnode) *bnode {
 	return n
 }
 
-func pI(v int) bprop       { return bprop{tag: 'I', i: int64(int32(v))} }
-func pL(v int64) bprop     { return bprop{tag: 'L', i: v} }
-func pS(v string) bprop    { return bprop{tag: 'S', s: v} }
-func pC(v bool) bprop      { return bprop{tag: 'C', i: boolInt(v)} }
+func pI(v int) bprop    { return bprop{tag: 'I', i: int64(int32(v))} }
+func pL(v int64) bprop  { return bprop{tag: 'L', i: v} }
+func pS(v string) bprop { return bprop{tag: 'S', s: v} }
+func pC(v bool) bprop   { return bprop{tag: 'C', i: boolInt(v)} }
 func boolInt(v bool) int64 {
 	if v {
 		return 1
@@ -152,9 +152,11 @@ func writeFBXBinary(path string, scene *Scene) error {
 	hdr.add(bn("Creator").with(pS("glb-convert")))
 	encodeBNode(&buf, hdr)
 
-	// FileId / CreationTime / Creator (top-level metadata Unity's SDK expects)
-	encodeBNode(&buf, bn("FileId").with(bprop{tag: 'R', s: "\x28\xb3\x2a\xeb\xb6\x24\xcc\xc2\xbf\xc8\xb0\x2a\xa6\x2b\x2d\x35"}))
-	encodeBNode(&buf, bn("CreationTime").with(pS("2026-01-01 00:00:00:000")))
+	// FileId / CreationTime / Creator (top-level metadata Unity's SDK expects).
+	// The FBX SDK derives part of its footer check from these values, so the
+	// fixed pair Blender writes (and Autodesk tools accept) is used here.
+	encodeBNode(&buf, bn("FileId").with(bprop{tag: 'R', s: "\x28\xb3\x2a\xeb\xb6\x24\xcc\xc2\xbf\xc8\xb0\x2a\xa9\x2b\xfc\xf1"}))
+	encodeBNode(&buf, bn("CreationTime").with(pS("1970-01-01 10:00:00:000")))
 	encodeBNode(&buf, bn("Creator").with(pS("glb-convert")))
 
 	// GlobalSettings
@@ -216,7 +218,7 @@ func writeFBXBinary(path string, scene *Scene) error {
 		name := names[i]
 
 		g := bn("Geometry").with(pL(gid), pS(name+"\x00\x01"+"Geometry"), pS("Mesh"))
-		g.add(bn("Version").with(pI(124)))
+		g.add(bn("GeometryVersion").with(pI(124)))
 
 		verts := make([]float64, 0, len(m.Pos)*3)
 		for _, p := range m.Pos {
@@ -292,6 +294,10 @@ func writeFBXBinary(path string, scene *Scene) error {
 		mo.add(bn("Version").with(pI(232)))
 		m70 := bn("Properties70")
 		m70.add(bn("P").with(pS("Lcl Translation"), pS("Lcl Translation"), pS(""), pS("A"), bprop{tag: 'D', f: 0}, bprop{tag: 'D', f: 0}, bprop{tag: 'D', f: 0}))
+		m70.add(prop70("RotationActive", "bool", "", pI(1)))
+		m70.add(prop70("InheritType", "enum", "", pI(1)))
+		m70.add(bn("P").with(pS("ScalingMax"), pS("Vector3D"), pS("Vector"), pS(""), bprop{tag: 'D', f: 0}, bprop{tag: 'D', f: 0}, bprop{tag: 'D', f: 0}))
+		m70.add(prop70("DefaultAttributeIndex", "int", "Integer", pI(0)))
 		mo.add(m70)
 		mo.add(bn("Shading").with(pC(true)))
 		mo.add(bn("Culling").with(pS("CullingOff")))
@@ -315,6 +321,20 @@ func writeFBXBinary(path string, scene *Scene) error {
 	// Root null record
 	buf.Write(make([]byte, 13))
 
+	// FBX binary footer: the FBX SDK validates the file against it and refuses
+	// to load the geometry without it.
+	buf.Write(fbxFooterID)
+	buf.Write(make([]byte, 4))
+	if pad := 16 - buf.Len()%16; pad > 0 {
+		buf.Write(make([]byte, pad))
+	} else {
+		buf.Write(make([]byte, 16))
+	}
+	binary.LittleEndian.PutUint32(v[:], 7400)
+	buf.Write(v[:])
+	buf.Write(make([]byte, 120))
+	buf.Write(fbxFooterMagic)
+
 	_ = countGeom
 	_ = countModel
 	if err := os.WriteFile(path, buf.Bytes(), 0o644); err != nil {
@@ -322,6 +342,11 @@ func writeFBXBinary(path string, scene *Scene) error {
 	}
 	return nil
 }
+
+var (
+	fbxFooterID    = []byte{0xfa, 0xbc, 0xab, 0x09, 0xd0, 0xc8, 0xd4, 0x66, 0xb1, 0x76, 0xfb, 0x83, 0x1c, 0xf7, 0x26, 0x7e}
+	fbxFooterMagic = []byte{0xf8, 0x5a, 0x8c, 0x6a, 0xde, 0xf5, 0xd9, 0x7e, 0xec, 0xe9, 0x0c, 0xe3, 0x75, 0x8f, 0x29, 0x0b}
+)
 
 func (n *bnode) with(props ...bprop) *bnode {
 	n.props = append(n.props, props...)

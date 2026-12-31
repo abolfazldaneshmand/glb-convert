@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"math"
 	"os"
 	"path/filepath"
@@ -45,4 +46,37 @@ func TestWriteFBXPreservesObjectsAndFlipsV(t *testing.T) {
 		t.Fatalf("UV V was not flipped for FBX: %v", got.Meshes[0].UV)
 	}
 	_ = os.Remove(out)
+}
+
+func TestFBXBinaryFooterAndModelProperties(t *testing.T) {
+	scene := &Scene{Meshes: []*Mesh{{
+		Name:    "cube",
+		Pos:     [][3]float32{{0, 0, 0}, {1, 0, 0}, {0, 1, 0}},
+		Norm:    [][3]float32{{0, 0, 1}, {0, 0, 1}, {0, 0, 1}},
+		UV:      [][2]float32{{0, 0}, {1, 0}, {0, 1}},
+		Indices: []uint32{0, 1, 2},
+	}}}
+	out := filepath.Join(t.TempDir(), "cube.fbx")
+	if err := writeFBX(out, scene); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.HasPrefix(data, fbxMagic) {
+		t.Fatal("missing binary FBX header magic")
+	}
+	if !bytes.HasSuffix(data, fbxFooterMagic) {
+		t.Fatal("missing FBX footer magic")
+	}
+	reserved := data[len(data)-len(fbxFooterMagic)-120 : len(data)-len(fbxFooterMagic)]
+	if !bytes.Equal(reserved, make([]byte, 120)) {
+		t.Fatal("footer reserved area is not blank")
+	}
+	for _, want := range []string{"DefaultAttributeIndex", "GeometryVersion", "1970-01-01 10:00:00:000"} {
+		if !bytes.Contains(data, []byte(want)) {
+			t.Fatalf("FBX is missing %q", want)
+		}
+	}
 }
