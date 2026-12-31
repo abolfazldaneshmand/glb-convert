@@ -1,0 +1,4 @@
+glb-convert
+glb-convert.exe
+*.out
+/dist/
