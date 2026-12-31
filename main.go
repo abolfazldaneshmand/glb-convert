@@ -20,6 +20,10 @@ func detectFormat(path string) string {
 		return "obj"
 	case ".stl":
 		return "stl"
+	case ".fbx":
+		return "fbx"
+	case ".usd", ".usda", ".usdc", ".usdz":
+		return "usd"
 	}
 	return ""
 }
@@ -39,6 +43,10 @@ func importScene(path string) (*Scene, error) {
 		return importOBJ(path)
 	case "stl":
 		return importSTL(path)
+	case "fbx":
+		return importFBX(path)
+	case "usd":
+		return importUSD(path)
 	}
 	head := string(data)
 	if len(head) > 512 {
@@ -51,7 +59,7 @@ func importScene(path string) (*Scene, error) {
 	if strings.Contains(head, "\nv ") || strings.HasPrefix(head, "v ") {
 		return importOBJ(path)
 	}
-	return nil, errors.New("unsupported input format (expected .glb, .gltf, .obj or .stl)")
+	return nil, errors.New("unsupported input format (expected .glb, .gltf, .obj, .stl, .fbx or .usda)")
 }
 
 func main() {
@@ -65,7 +73,7 @@ func main() {
 		showVer = flag.Bool("version", false, "print version and exit")
 	)
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "glb-convert %s — convert 3D models between GLB/glTF, OBJ and STL\n\n", version)
+		fmt.Fprintf(os.Stderr, "glb-convert %s — convert 3D models between GLB/glTF, OBJ, STL, FBX and USD\n\n", version)
 		fmt.Fprintf(os.Stderr, "Usage:\n  glb-convert [flags] <input>\n\nFlags:\n")
 		flag.PrintDefaults()
 		fmt.Fprintf(os.Stderr, "\nExamples:\n  glb-convert model.glb -o model.obj\n  glb-convert model.obj -o model.glb\n  glb-convert model.glb -f stl -o model.stl\n  glb-convert model.glb -info\n")

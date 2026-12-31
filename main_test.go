@@ -254,3 +254,86 @@ func TestReorderArgs(t *testing.T) {
 		t.Fatalf("reorderArgs = %v, want %v", got, want)
 	}
 }
+
+func TestFBXASCIIImport(t *testing.T) {
+	scene, err := importFBX("testdata/cube_ascii.fbx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(scene.Meshes) != 1 {
+		t.Fatalf("meshes = %d", len(scene.Meshes))
+	}
+	m := scene.Meshes[0]
+	if len(m.Pos) != 24 || m.TriangleCount() != 12 {
+		t.Fatalf("verts=%d tris=%d", len(m.Pos), m.TriangleCount())
+	}
+	if len(m.Norm) != 24 {
+		t.Fatalf("normals = %d", len(m.Norm))
+	}
+	min, max, _ := scene.Bounds()
+	within(t, min[0], 0.08, 1e-6)
+	within(t, max[0], 0.12, 1e-6)
+	within(t, min[1], -0.02, 1e-6)
+	within(t, max[1], 0.02, 1e-6)
+}
+
+func TestFBXBinaryImport(t *testing.T) {
+	scene, err := importFBX("testdata/min_binary.fbx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, tr := scene.Stats(); tr != 1 {
+		t.Fatalf("triangles = %d", tr)
+	}
+	min, max, _ := scene.Bounds()
+	within(t, min[0], 2, 1e-6)
+	within(t, max[0], 3, 1e-6)
+	within(t, max[1], 1, 1e-6)
+	dir := t.TempDir()
+	out := filepath.Join(dir, "min.glb")
+	if err := writeGLB(out, scene); err != nil {
+		t.Fatal(err)
+	}
+	back, err := importGLTF(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, tr := back.Stats(); tr != 1 {
+		t.Fatalf("round-trip triangles = %d", tr)
+	}
+}
+
+func TestUSDAImport(t *testing.T) {
+	scene, err := importUSD("testdata/pyramid.usda")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(scene.Meshes) != 2 {
+		t.Fatalf("meshes = %d", len(scene.Meshes))
+	}
+	v, tr := scene.Stats()
+	if v != 9 || tr != 6 {
+		t.Fatalf("verts=%d tris=%d", v, tr)
+	}
+	min, max, _ := scene.Bounds()
+	within(t, min[0], 0, 1e-5)
+	within(t, min[1], 1, 1e-5)
+	within(t, min[2], 3, 1e-5)
+	within(t, max[0], 2, 1e-5)
+	within(t, max[1], 3, 1e-5)
+	within(t, max[2], 6, 1e-5)
+	floor := scene.Meshes[0]
+	if len(floor.UV) != 4 || len(floor.Norm) != 4 {
+		t.Fatalf("floor uv=%d norm=%d", len(floor.UV), len(floor.Norm))
+	}
+}
+
+func TestUSDBinaryRejected(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "x.usdc")
+	if err := os.WriteFile(p, []byte("PXR-USDC\x00\x00\x00\x00"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := importUSD(p); err == nil {
+		t.Fatal("expected binary USD to be rejected with a clear error")
+	}
+}

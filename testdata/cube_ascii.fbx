@@ -1,0 +1,38 @@
+; FBX 7.4.0 ASCII fixture generated for glb-convert tests
+FBXHeaderExtension:  {
+    FBXHeaderVersion: 1003
+    FBXVersion: 7400
+}
+GlobalSettings:  {
+    Properties70:  {
+        P: "UnitScaleFactor", "double", "Number", "",1
+    }
+}
+Objects:  {
+    Geometry: 1001, "Geometry::Cube", "Mesh" {
+        Vertices: *24 {
+            a: -1,-1,-1,1,-1,-1,1,1,-1,-1,1,-1,-1,-1,1,1,-1,1,1,1,1,-1,1,1
+        }
+        PolygonVertexIndex: *36 {
+            a: 0,1,2,-4,4,7,6,-6,0,4,5,-2,3,2,6,-8,0,3,7,-5,1,5,6,-3
+        }
+        LayerElementNormal: 0 {
+            MappingInformationType: "ByPolygonVertex"
+            ReferenceInformationType: "Direct"
+            Normals: *72 {
+                a: 0,0,-1,0,0,-1,0,0,-1,0,0,-1,0,0,1,0,0,1,0,0,1,0,0,1,0,-1,0,0,-1,0,0,-1,0,0,-1,0,0,1,0,0,1,0,0,1,0,0,1,0,-1,0,0,-1,0,0,-1,0,0,-1,0,0,1,0,0,1,0,0,1,0,0,1,0,0
+            }
+        }
+    }
+    Model: 2001, "Model::Cube", "Mesh" {
+        Properties70:  {
+            P: "Lcl Translation", "Lcl Translation", "", "A",10,0,0
+            P: "Lcl Rotation", "Lcl Rotation", "", "A",0,90,0
+            P: "Lcl Scaling", "Lcl Scaling", "", "A",2,2,2
+        }
+    }
+}
+Connections:  {
+    C: "OO",1001,2001
+    C: "OO",2001,0
+}

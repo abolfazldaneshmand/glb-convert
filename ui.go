@@ -72,7 +72,7 @@ func printBanner() {
 	}
 	fmt.Println()
 	title := "G L B - C O N V E R T   ·   v " + version
-	sub := "GLB / glTF   ⇄   OBJ   ⇄   STL"
+	sub := "GLB / glTF  ·  OBJ  ·  STL  ·  FBX  ·  USD"
 	if uiColor {
 		fmt.Printf("\x1b[38;5;51m%s\x1b[0m\n", centerText(title, width))
 		fmt.Printf("\x1b[38;5;207m%s\x1b[0m\n", centerText(sub, width))
@@ -83,7 +83,7 @@ func printBanner() {
 	fmt.Println()
 	fmt.Println(c(uCyan, "  ══════════════════════════════════════════════════════════════════"))
 	fmt.Printf("  %s %s    %s %s\n", c(uYellow, "Prog   =>"), c(uBold, "Abolfazl Daneshmand"), c(uYellow, "Engine =>"), "Go (pure stdlib)")
-	fmt.Printf("  %s %s\n", c(uYellow, "Formats=>"), "GLB · glTF · OBJ · STL (binary/ASCII)")
+	fmt.Printf("  %s %s\n", c(uYellow, "Formats=>"), "GLB · glTF · OBJ · STL · FBX (bin/ASCII) · USDA")
 	fmt.Println(c(uCyan, "  ══════════════════════════════════════════════════════════════════"))
 	fmt.Println()
 }
@@ -202,7 +202,7 @@ func runInteractive() int {
 	for {
 		inPath := ""
 		for {
-			line, ok := ui.prompt("File>", "Drop a .glb / .gltf / .obj / .stl file here (or paste its path), then press Enter.")
+			line, ok := ui.prompt("File>", "Drop a .glb / .gltf / .obj / .stl / .fbx / .usda file here (or paste its path), then press Enter.")
 			if !ok {
 				fmt.Printf("  %s no input received.\n", c(uRed, "✗"))
 				return 1
@@ -300,7 +300,7 @@ func runInteractive() int {
 		}
 		fmt.Println()
 
-		inputLabel := map[string]string{"glb": "GLB/glTF", "obj": "OBJ", "stl": "STL"}[inFmt]
+		inputLabel := map[string]string{"glb": "GLB/glTF", "obj": "OBJ", "stl": "STL", "fbx": "FBX", "usd": "USD"}[inFmt]
 		fmt.Printf("  %s Loading %s model...\n", c(uYellow, "=>"), inputLabel)
 		fmt.Printf("  %s Converting to %s...\n", c(uYellow, "=>"), chosen.label)
 		res, err := convertFile(inPath, outPath, chosen.format, scale, false)

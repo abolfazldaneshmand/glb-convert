@@ -1,6 +1,6 @@
 # glb-convert
 
-**One-binary 3D model converter.** Convert between **GLB/glTF**, **OBJ**, and **STL** — with node transforms applied, normals and UVs preserved, and zero dependencies.
+**One-binary 3D model converter.** Convert from **GLB/glTF**, **OBJ**, **STL**, **FBX**, and **USD** into **GLB**, **OBJ**, or **STL** — with node transforms applied, normals and UVs preserved, and zero dependencies.
 
 ```
 glb-convert model.glb -o model.stl
@@ -8,7 +8,7 @@ glb-convert model.glb -o model.stl
 
 ## Features
 
-- Reads `.glb`, `.gltf` (external buffers & data URIs), `.obj`, `.stl` (binary + ASCII)
+- Reads `.glb`, `.gltf` (external buffers & data URIs), `.obj`, `.stl` (binary + ASCII), `.fbx` (binary + ASCII), `.usda`
 - Writes `.glb`, `.obj`, `.stl` (binary or ASCII)
 - Applies full node hierarchy transforms (matrix or TRS, including rotation/scale)
 - Preserves normals and UVs through GLB/OBJ round trips
@@ -43,6 +43,8 @@ glb-convert model.glb -o model.obj        # GLB -> OBJ
 glb-convert model.obj -o model.glb        # OBJ -> GLB
 glb-convert model.glb -o model.stl        # GLB -> binary STL
 glb-convert model.stl -o model.glb        # STL -> GLB
+glb-convert model.fbx -o model.glb        # FBX (binary or ASCII) -> GLB
+glb-convert model.usda -o model.glb       # USDA -> GLB
 glb-convert model.glb -f stl-ascii        # ASCII STL
 glb-convert model.glb -info               # stats only
 glb-convert model.glb -scale 0.01 -o small.glb
@@ -60,7 +62,8 @@ glb-convert model.glb -scale 0.01 -o small.glb
 ## Notes
 
 - Materials and textures are not carried across conversions; geometry, UVs, and normals are.
-- FBX and USD are not supported yet.
+- FBX input supports binary and ASCII files, applies Lcl Translation/Rotation/Scaling and `UnitScaleFactor`.
+- USD input is ASCII `.usda` only; binary `.usdc`/`.usdz` are not supported yet.
 - STL has no concept of indexed vertices, so vertex count grows to 3× triangles after STL round trips.
 
 ## License
