@@ -61,6 +61,11 @@ func (p bprop) write(w *bytes.Buffer) {
 		var b [8]byte
 		binary.LittleEndian.PutUint64(b[:], uint64(p.i))
 		w.Write(b[:])
+	case 'R':
+		var b [4]byte
+		binary.LittleEndian.PutUint32(b[:], uint32(len(p.s)))
+		w.Write(b[:])
+		w.WriteString(p.s)
 	case 'S':
 		var b [4]byte
 		binary.LittleEndian.PutUint32(b[:], uint32(len(p.s)))
@@ -147,6 +152,11 @@ func writeFBXBinary(path string, scene *Scene) error {
 	hdr.add(bn("Creator").with(pS("glb-convert")))
 	encodeBNode(&buf, hdr)
 
+	// FileId / CreationTime / Creator (top-level metadata Unity's SDK expects)
+	encodeBNode(&buf, bn("FileId").with(bprop{tag: 'R', s: "\x28\xb3\x2a\xeb\xb6\x24\xcc\xc2\xbf\xc8\xb0\x2a\xa6\x2b\x2d\x35"}))
+	encodeBNode(&buf, bn("CreationTime").with(pS("2026-01-01 00:00:00:000")))
+	encodeBNode(&buf, bn("Creator").with(pS("glb-convert")))
+
 	// GlobalSettings
 	gs := bn("GlobalSettings")
 	gsv := bn("Version").with(pI(1000))
@@ -169,6 +179,16 @@ func writeFBXBinary(path string, scene *Scene) error {
 	doc.add(bn("RootNode").with(pL(0)))
 	docs.add(doc)
 	encodeBNode(&buf, docs)
+
+	// References / Definitions
+	encodeBNode(&buf, bn("References"))
+	defs := bn("Definitions")
+	defs.add(bn("Version").with(pI(100)))
+	defs.add(bn("Count").with(pI(len(scene.Meshes)*2 + 1)))
+	defs.add(objectTypeDef("GlobalSettings", 1))
+	defs.add(objectTypeDef("Geometry", len(scene.Meshes)))
+	defs.add(objectTypeDef("Model", len(scene.Meshes)))
+	encodeBNode(&buf, defs)
 
 	// Objects
 	objects := bn("Objects")
@@ -311,4 +331,10 @@ func (n *bnode) with(props ...bprop) *bnode {
 func prop70(name, typ, label string, val bprop) *bnode {
 	p := bn("P").with(pS(name), pS(typ), pS(label), pS(""), val)
 	return p
+}
+
+func objectTypeDef(name string, count int) *bnode {
+	ot := bn("ObjectType").with(pS(name))
+	ot.add(bn("Count").with(pI(count)))
+	return ot
 }
