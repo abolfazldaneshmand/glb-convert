@@ -14,7 +14,7 @@ func fbxEscape(s string) string {
 	return s
 }
 
-func writeFBX(path string, scene *Scene) error {
+func writeFBXASCII(path string, scene *Scene) error {
 	if err := scene.Validate(); err != nil {
 		return err
 	}
@@ -198,4 +198,10 @@ func writeFBX(path string, scene *Scene) error {
 		return err
 	}
 	return nil
+}
+
+// writeFBX writes a binary FBX (7.4) — the only flavour Unity/Blender/FBX SDK
+// importers accept.
+func writeFBX(path string, scene *Scene) error {
+	return writeFBXBinary(path, scene)
 }

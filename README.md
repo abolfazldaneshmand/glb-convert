@@ -9,7 +9,7 @@ glb-convert model.glb -o model.stl
 ## Features
 
 - Reads `.glb`, `.gltf` (external buffers & data URIs), `.obj`, `.stl` (binary + ASCII), `.fbx` (binary + ASCII), `.usda`
-- Writes `.glb`, `.obj`, `.stl` (binary or ASCII), `.fbx` (ASCII)
+- Writes `.glb`, `.obj`, `.stl` (binary or ASCII), `.fbx` (binary)
 - Applies full node hierarchy transforms (matrix or TRS, including rotation/scale)
 - Preserves normals and UVs through GLB/OBJ round trips
 - Guided interactive mode plus a scriptable CLI
@@ -46,7 +46,7 @@ glb-convert model.stl -o model.glb        # STL -> GLB
 glb-convert model.fbx -o model.glb        # FBX (binary or ASCII) -> GLB
 glb-convert model.usda -o model.glb       # USDA -> GLB
 glb-convert model.glb -f stl-ascii        # ASCII STL
-glb-convert model.glb -o model.fbx        # GLB -> FBX (ASCII)
+glb-convert model.glb -o model.fbx        # GLB -> FBX (binary)
 glb-convert model.glb -info               # stats only
 glb-convert model.glb -scale 0.01 -o small.glb
 ```

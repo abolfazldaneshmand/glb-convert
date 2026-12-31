@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const version = "1.2.0"
+const version = "1.2.1"
 
 func detectFormat(path string) string {
 	ext := strings.ToLower(filepath.Ext(path))

@@ -195,7 +195,7 @@ var outChoices = []struct {
 	{"2", "obj", "OBJ  (Wavefront)", ".obj"},
 	{"3", "stl", "STL  (binary)", ".stl"},
 	{"4", "stl-ascii", "STL  (ASCII)", ".stl"},
-	{"5", "fbx", "FBX  (ASCII)", ".fbx"},
+	{"5", "fbx", "FBX  (binary)", ".fbx"},
 }
 
 func runInteractive() int {

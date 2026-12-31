@@ -629,6 +629,9 @@ func stripFBXName(s string) string {
 	if i := strings.LastIndex(s, "::"); i >= 0 {
 		return s[i+2:]
 	}
+	if i := strings.Index(s, "\x00\x01"); i >= 0 {
+		return s[:i]
+	}
 	return s
 }
 
