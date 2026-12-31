@@ -12,7 +12,8 @@ glb-convert model.glb -o model.stl
 - Writes `.glb`, `.obj`, `.stl` (binary or ASCII)
 - Applies full node hierarchy transforms (matrix or TRS, including rotation/scale)
 - Preserves normals and UVs through GLB/OBJ round trips
-- Batch-friendly CLI, pure Go, no external libraries
+- Guided interactive mode plus a scriptable CLI
+- Pure Go, no external libraries
 - Handles big models fast (tested on 2M+ vertex scenes)
 
 ## Install
@@ -21,6 +22,18 @@ Grab a prebuilt binary from the [Releases](https://github.com/abolfazldaneshmand
 
 ```bash
 go build -o glb-convert .
+```
+
+## Interactive mode
+
+Run with no arguments for the guided UI — banner, file prompt (drag & drop works), detected format and stats, numbered format picker, output path, optional scale, then a conversion summary and an option to convert another:
+
+```bash
+./glb-convert
+#   File> ./model.glb
+#   Format [1-4] (default 1)> 2
+#   Output> ./model.obj
+#   Scale [1]> 1
 ```
 
 ## Usage

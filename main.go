@@ -75,6 +75,9 @@ func main() {
 		fmt.Println("glb-convert " + version)
 		return
 	}
+	if flag.NArg() == 0 {
+		os.Exit(runInteractive())
+	}
 	if flag.NArg() != 1 {
 		flag.Usage()
 		os.Exit(2)
